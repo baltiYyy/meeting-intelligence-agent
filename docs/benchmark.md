@@ -1,7 +1,6 @@
-# Meeting Intelligence Agent — Benchmark
+# 会议文本评测（Benchmark）
 
-第三阶段第一轮评测驱动开发。**本评测只覆盖阶段一：单场会议的纪要生成评测 + 行动项抽取评测。**
-不调用模型、飞书接口，也没有实现 Agent；目录里没有正式模型评测成绩。
+本评测覆盖单场会议的纪要生成和行动项抽取。使用合成数据离线评分，真实模型成绩待后续验证。
 
 数据结构和元数据对齐飞书妙记页面样例；评测器带独立结构校验与诊断指标；
 全部标注已人工复核。
@@ -70,9 +69,10 @@
 
 ## 2. 目录
 
+下面是 `meeting_benchmark/` 中与离线评测有关的文件。
+
 ```
 meeting_benchmark/
-├─ README.md
 ├─ build_dataset.py                 # 数据源 -> datasets/*.jsonl（确定性可复现）
 ├─ datasets/
 │  ├─ meetings.jsonl                # 40 场会议输入（不含任何标签）
@@ -252,7 +252,7 @@ meeting_benchmark/
 
 ## 7. 如何执行（Python 3.10+，零第三方依赖）
 
-在项目根目录 `meeting_benchmark/`：
+进入仓库中的 `meeting_benchmark/` 后运行。
 
 ```sh
 # 1) 重新生成数据（改 source 后；日常只读不用跑）

@@ -1,20 +1,32 @@
 # 智能会议助手（Meeting Intelligence Agent）
 
-基于 AI Agent 的智能会议助手，实现会议纪要生成、行动项抽取、飞书任务同步及跨会议决策知识管理。
+把会议转写变成可核查的纪要、行动项和决策。经人工确认的行动项可同步成飞书任务，相关证据与任务状态可用于下次会前回顾。
 
-## 项目进度
+**当前进度**　离线 Benchmark、飞书接口 POC 和 v0.3 架构设计已完成。正式 Agent、真实模型评测和会议事件自动触发仍待实现或验证。
 
-当前已完成离线评测体系、飞书接口可行性验证和三版架构设计。正式 Agent 实现、真实模型评测和自动化联动仍在规划中。
+## 核心功能设计
 
-| 内容 | 入口 |
-| --- | --- |
-| 离线评测 | [数据结构、标注与评测说明](meeting_benchmark/README.md)。包含 40 场合成会议、364 个转写段、221 条纪要参考事实、95 条确定行动项和 54 条边界案例。 |
-| 飞书接口 POC | [脱敏实测报告](meeting_benchmark/reports/feishu_api_poc.md)和[复现代码](meeting_benchmark/poc/feishu/)。涵盖应用认证、妙记、Task v2、视频会议与日历的测试结果及限制。 |
-| 架构评审 | [三版架构索引](docs/architecture/README.md)和 [v0.3 导师评审摘要](docs/architecture/v0.3/mentor_review.md)。每版包含四张可用 diagrams.net 打开的可编辑图。 |
+- **纪要与行动项**　从授权转写中独立生成纪要、行动候选和决策候选，引用原文证据。
+- **飞书任务同步**　匹配已有任务，判断是否需要创建或更新，经批准后写入，按 GUID 回读并对账。
+- **跨会议回顾**　汇总未完成任务和已确认决策，按用户权限展示来源与状态时点。
 
-## 运行离线自检
+## 架构评审
 
-从仓库根目录运行，使用 Python 3.10 或更新版本及标准库。
+[导师评审摘要](docs/mentor_review.md) · [架构设计正文](docs/architecture.md)
+
+| 图纸 | 高清预览 | 可编辑源文件 |
+| --- | --- | --- |
+| 业务闭环 | [PNG](docs/diagrams/business_workflow.png) | [draw.io](docs/diagrams/business_workflow.drawio) |
+| 系统架构 | [PNG](docs/diagrams/system_architecture.png) | [draw.io](docs/diagrams/system_architecture.drawio) |
+| Agent 工作流 | [PNG](docs/diagrams/agent_workflow.png) | [draw.io](docs/diagrams/agent_workflow.drawio) |
+| 任务状态机 | [PNG](docs/diagrams/task_state_machine.png) | [draw.io](docs/diagrams/task_state_machine.drawio) |
+
+## 评测与接口验证
+
+- **Benchmark**　40 场合成会议、364 个转写段、221 条纪要参考事实、95 条确定行动项、54 条边界案例。30 项单测全部通过，标注自检 0 错误。 [数据、标注与评分说明](docs/benchmark.md)
+- **飞书 API POC**　已验证应用与机器人身份、妙记转写和录制下载、Task v2 创建及完成重开、指定视频会议实例详情、机器人主日历读取。测试用户日历与会议自动触发仍待验证。 [脱敏实测报告](docs/feishu_poc.md)
+
+使用 Python 3.10 或更新版本，从仓库根目录运行离线检查。
 
 ```text
 cd meeting_benchmark
@@ -22,4 +34,17 @@ python -m unittest discover -s evaluation
 python evaluation/validate_annotations.py
 ```
 
-评测数据均为合成内容，发言、人物与业务场景用于测试。飞书 POC 的凭证通过本地 `.env` 提供，原始响应与录制只保存在被 Git 忽略的目录。 [本地配置模板](meeting_benchmark/.env.example) · [POC 复现方式](meeting_benchmark/reports/feishu_api_poc.md#本地复现)
+## 项目结构
+
+```text
+docs/                    架构正文、导师摘要、评测说明、接口报告
+└── diagrams/            四张架构图的 draw.io 源文件和 PNG
+meeting_benchmark/
+├── build_dataset.py     构建评测数据
+├── datasets/            合成数据及参考标注
+├── evaluation/          评测、标注自检与单测
+├── poc/feishu/          飞书接口验证代码
+└── source/              合成案例与复核记录
+```
+
+飞书 POC 凭证存放在本地 `.env`，采集的原始产物写入被 Git 忽略的目录。 [配置模板](meeting_benchmark/.env.example) · [POC 复现方式](docs/feishu_poc.md#本地复现)

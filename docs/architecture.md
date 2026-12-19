@@ -1,6 +1,6 @@
 # Meeting Intelligence Agent 架构设计 v0.3
 
-**状态**　最终评审修订，待导师确认。本版本定义架构与候选验收边界。真实接口证据来自测试企业、测试应用和模拟会议 `api`。 [v0.1](../architecture_design_v0.1.md) · [v0.2](../v0.2/architecture_design_v0.2.md) · [飞书 API POC 报告](../../../meeting_benchmark/reports/feishu_api_poc.md) · [导师评审摘要](mentor_review.md)
+**状态**　最终评审修订，待导师确认。本版本定义架构与候选验收边界。真实接口证据来自测试企业、测试应用和模拟会议 `api`。 [飞书 API POC 报告](feishu_poc.md) · [导师评审摘要](mentor_review.md)
 
 ## 1. 项目背景与业务痛点
 
@@ -26,7 +26,7 @@
 | 日历 | **实测** 机器人启用后，可读取机器人主日历元数据与日程列表，指定时间窗返回空列表。测试账号主日历未被应用发现，目标日历角色、`api` 日程读取及日程和实况映射 **待验证**。 |
 | 自动化 | **文档确认** 普通会议开始、结束事件覆盖通过 Open API 预约的会议，指定日历的日程变更订阅需要用户身份。真实投递、自动触发和妙记发现 **待验证**。 |
 
-实测范围、响应码与资源条件见 [飞书 API POC 报告](../../../meeting_benchmark/reports/feishu_api_poc.md)。
+实测范围、响应码与资源条件见 [飞书 API POC 报告](feishu_poc.md)。
 
 ## 3. Benchmark 建设成果与输入契约
 
@@ -41,11 +41,11 @@
 - `boundary_cases[]` 将候选、提议、条件承诺和既有任务事件分别记为 `candidate`、`proposal`、`conditional`、`existing_event`。真实业务需要解释既有事件，以独立更新计划处理。离线正例仍按原契约投影。
 - 仅会议输入进入模型，参照标签与人工 judgments 留在离线评分。保留既有 dev/test 划分、校验器及评测器。
 
-[Benchmark 数据结构](../../../meeting_benchmark/README.md) · [阶段一交接报告](../../../meeting_benchmark/reports/stage1_handover.md)
+[Benchmark 数据结构](benchmark.md)
 
 ## 4. 业务闭环与自动化边界
 
-对应 [01 业务闭环](01_business_workflow.drawio)。
+对应 [01 业务闭环](diagrams/business_workflow.drawio)。
 
 | 阶段 | 首期候选路径 | 自动化或降级 |
 | --- | --- | --- |
@@ -58,7 +58,7 @@
 
 ## 5. 系统分层与飞书接入
 
-对应 [02 系统整体架构](02_system_architecture.drawio)。
+对应 [02 系统整体架构](diagrams/system_architecture.drawio)。
 
 | 层 | 责任 |
 | --- | --- |
@@ -84,7 +84,7 @@ HTTP、飞书业务码、资源授权、字段缺失、空数组与流下载成�
 
 ## 6. Agent 工作流、审核与恢复
 
-对应 [03 Agent 工作流](03_agent_workflow.drawio)。
+对应 [03 Agent 工作流](diagrams/agent_workflow.drawio)。
 
 ### 并行产物与操作判断
 
@@ -119,7 +119,7 @@ HTTP、飞书业务码、资源授权、字段缺失、空数组与流下载成�
 
 ## 7. 任务状态机与同步
 
-对应 [04 任务状态机](04_task_state_machine.drawio)。候选、计划、正式任务及同步命令各自有标识与生命周期。
+对应 [04 任务状态机](diagrams/task_state_machine.drawio)。候选、计划、正式任务及同步命令各自有标识与生命周期。
 
 | 对象 | 状态边界 |
 | --- | --- |
@@ -171,7 +171,7 @@ HTTP、飞书业务码、资源授权、字段缺失、空数组与流下载成�
 
 候选按命令最多三次发送（首次加两次重试），仅对可证明未执行的有效命令计入发送重试，对账读操作另设次数上限。重启或转人工后恢复原命令保留计数与操作键。人工关闭一个未完成命令时仍须记录远端基线；无法排除未知创建时继续阻止同一意图重建。飞书创建的 `client_token` 限时去重为 **文档确认**，重复任务率、乱序回执、并发以及故障恢复均 **待验证**。
 
-[Task v2 生命周期试验](../../../meeting_benchmark/reports/feishu_api_poc.md#task-v2-生命周期实测)
+[Task v2 生命周期试验](feishu_poc.md#task-v2-生命周期实测)
 
 ## 8. 跨会议知识与外部标识
 
